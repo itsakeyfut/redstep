@@ -399,8 +399,9 @@ AI は、Web アプリの D1 の問題、つまり CTF 一問が出すような�
   蓄積があります。
 - **実環境。** 商用製品は実際にデプロイされているものを、設定のずれや忘れられたホストも含めて
   テストします。redstep がテストするのは、開発者がラボに再現したものです。ラボは本番では
-  ありません。[クラウドのロードマップ](../roadmap/v-0-8-0.md)でも、実インフラへの到達を
-  このプロジェクトで最も難しい安全上の問いとしています。
+  ありません。redstep は本物のクラウドアカウントに届かないことを選んだので
+  （[ADR-0026](../adr/0026-keep-every-target-inside-the-lab-and-emulate-cloud-providers.md)）、
+  この差は埋めずに残ります。
 
 ### 10.2 redstep が設計上先行している点
 
@@ -451,6 +452,30 @@ AI は、Web アプリの D1 の問題、つまり CTF 一問が出すような�
   検知の検証も求めるようになりますが、redstep はそれを行っておらず、行う予定もありません。
 - **「証明された発見」はもう差別化にならない。** redstep の主張は、証拠そのものではなく、
   隔離、リプレイ、修正の証明に置く必要があります。
+
+### 10.5 クラウドのエミュレーター
+
+[ADR-0026](../adr/0026-keep-every-target-inside-the-lab-and-emulate-cloud-providers.md) は、
+本物のクラウドアカウントの代わりに既存のエミュレーターをラボ内で使うと決めました。その前提
+になった、2026-12 時点のエミュレーターの状況です。
+
+| エミュレーター | 対象 | 認可（IAM など）の判定 | 注意点 |
+|---|---|---|---|
+| LocalStack | AWS（Azure はプレビュー） | IAM ポリシーの強制は有料機能で、既定では無効（`ENFORCE_IAM=1` で有効）。2026.06 で SCP にも対応 | 2026.03 から起動に認証トークンが必要。無料版のリポジトリがアーカイブされたという報告もある（未確認） |
+| Moto | AWS | IAM に似た認可は任意で有効にする機能で、本人たちが「ごく基本的」と説明。サーバーモードでは挙動が異なる | 既定では認証をまったく行わない |
+| amazon-ec2-metadata-mock | AWS のインスタンスメタデータ（IMDS） | 対象外。IMDSv1 と v2 の両方に対応し、v2 のみの設定もできる | AWS 公式。SSRF からメタデータへの攻撃を再現できる |
+| Azurite | Azure Storage（Blob、Queue、Table） | 公式の説明は見つからなかった | Microsoft は旧版のエミュレーターについて「セキュリティ上の目的は果たさない」と明記している |
+| GCP の各種エミュレーター | Pub/Sub、Firestore など | 公式の説明は見つからなかった | 機能の再現が目的 |
+
+ここから言えることは2つです。
+
+- **アプリの欠陥で決まる攻撃は、エミュレーターで十分に試せる。** SSRF からメタデータ
+  サービスに届いて資格情報を盗む攻撃で試されているのは、アプリの欠陥と IMDSv2 の設定です。
+  エミュレーターはそれを忠実に再現します。
+- **クラウド内部の判定で決まる攻撃は、エミュレーターの結果を信用できない。** IAM の権限
+  昇格のような攻撃の成否は、エミュレーターの判定の再現度で決まります。エミュレーターと
+  本物の挙動の食い違いは、学術研究でも報告されています。ADR-0026 は、こうした結果を
+  Inconclusive に留めることにしました。
 
 ---
 
@@ -546,6 +571,19 @@ AI は、Web アプリの D1 の問題、つまり CTF 一問が出すような�
 - CAI: https://github.com/aliasrobotics/cai
 - PentestGPT: https://github.com/GreyDGL/PentestGPT
 - HexStrike AI: https://github.com/0x4m4/hexstrike-ai
+
+### クラウドのエミュレーター
+- LocalStack の IAM ポリシー強制: https://docs.localstack.cloud/aws/capabilities/security-testing/iam-policy-enforcement
+- LocalStack の配布方法の変更: https://blog.localstack.cloud/the-road-ahead-for-localstack/
+- LocalStack 2026.03.0: https://blog.localstack.cloud/localstack-for-aws-release-2026-03-0/
+- LocalStack 2026.06.0: https://blog.localstack.cloud/localstack-for-aws-release-2026-06-0/
+- LocalStack のライセンス: https://docs.localstack.cloud/aws/licensing/
+- 無料版アーカイブの報告（未確認）: https://builder.aws.com/content/3EcGnXeijXHckHRJ5vNwZ3CaQQp
+- Moto の IAM 風アクセス制御: https://moto.readthedocs.io/en/latest/docs/iam.html
+- amazon-ec2-metadata-mock: https://www.github.com/aws/amazon-ec2-metadata-mock
+- Azurite: https://learn.microsoft.com/en-my/azUre/storage/common/storage-use-azurite
+- 旧版 Azure Storage Emulator: https://learn.microsoft.com/nb-no/azure/storage/common/storage-use-emulator
+- クラウドエミュレーターと本物の食い違いの研究: https://tianyin.github.io/thesis/MAZHAR-THESIS-2024.pdf
 
 ### ベンチマークと評価
 - XBOW validation benchmarks: https://github.com/xbow-engineering/validation-benchmarks

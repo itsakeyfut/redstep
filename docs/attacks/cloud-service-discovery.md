@@ -26,21 +26,22 @@ exploitation, so its witness is the inventory produced, not a changed state.
 
 ## How redstep exercises it
 
-Not implemented, and out of redstep's lab scope: it requires a real provider's management
-APIs and a valid credential, which the software-defined lab does not have. It stays
-`capability: none`, catalogued so the technique is visible; it is the cloud counterpart of
-the in-lab [network service discovery](network-service-discovery.md), and like that one
-it produces an inventory rather than a verdict.
+Not yet implemented (`capability: none`); targeted for [v0.8.0](../roadmap/v-0-8-0.md)
+against an emulated provider's management APIs inside the lab, never a real account
+([ADR-0026](../adr/0026-keep-every-target-inside-the-lab-and-emulate-cloud-providers.md)).
+It is the cloud counterpart of the in-lab
+[network service discovery](network-service-discovery.md), and like that one it produces
+an inventory rather than a verdict.
 
 ## What a verdict means
 
-Not applicable as a lab check: discovery yields an inventory, not a Pass/Fail, and against
-a real account it is outside the lab entirely
+Not applicable: discovery yields an inventory, not a Pass/Fail
 ([ADR-0010](../adr/0010-separate-observation-from-verdict-and-default-to-high-confidence.md)).
+The inventory describes the emulated provider, not any real account.
 
 ## Confinement
 
-No lab action to confine: outside the software-defined lab, and the egress-less network
+The emulated provider is a lab member like any other target, and the egress-less network
 ([ADR-0006](../adr/0006-guarantee-safety-in-independent-layers.md)) means redstep cannot
 reach a real provider's APIs.
 
