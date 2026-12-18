@@ -29,25 +29,28 @@ forbade.
 
 ## How redstep exercises it
 
-Not implemented, and out of redstep's lab scope: it requires a real cloud provider's IAM
-to evaluate policies and grant the escalation, which the software-defined lab does not
-have. It stays `capability: none`, catalogued so the technique and its scope are explicit;
-assessing it belongs to a cloud-posture tool that reads live IAM policies, not to the
-lab's exploit-replay model. ATT&CK expresses the mechanisms as Account Manipulation
-sub-techniques (Additional Cloud Credentials, Additional Cloud Roles).
+Not yet implemented (`capability: none`); targeted for [v0.8.0](../roadmap/v-0-8-0.md)
+against an emulated provider inside the lab, never a real account
+([ADR-0026](../adr/0026-keep-every-target-inside-the-lab-and-emulate-cloud-providers.md)).
+The escalation is decided by the provider's own policy evaluation, which an emulator
+reproduces imperfectly, so this is a provider-decided technique in ADR-0026's terms.
+ATT&CK expresses the mechanisms as Account Manipulation sub-techniques (Additional Cloud
+Credentials, Additional Cloud Roles).
 
 ## What a verdict means
 
-Not applicable as a lab check in the current model: it would be a property of a live IAM
-policy graph (which permissions reach an escalation), assessed against a real account, not
-a Pass/Fail reached against an in-lab target
+The observation rests on the emulator's reproduction of IAM policy evaluation, so it is
+recorded below `High` confidence and the default expectation judges it `Inconclusive`
 ([ADR-0010](../adr/0010-separate-observation-from-verdict-and-default-to-high-confidence.md)).
+An escalation that succeeds against the emulator says the policy is suspect; one that
+fails does not say the policy is safe, because a stricter emulator than the provider
+would produce exactly that false PASS.
 
 ## Confinement
 
-No lab action to confine: the technique is outside the software-defined lab, and the
-egress-less network ([ADR-0006](../adr/0006-guarantee-safety-in-independent-layers.md))
-means redstep cannot reach a real provider's IAM to act on it in the first place.
+The emulated provider is a lab member like any other target, and the egress-less network
+([ADR-0006](../adr/0006-guarantee-safety-in-independent-layers.md)) means redstep cannot
+reach a real provider's IAM to act on it in the first place.
 
 ## References
 
